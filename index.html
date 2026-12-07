@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Studio — Генератор професійного резюме та CV у PDF</title>
+  <meta name="description" content="Створюйте бездоганне професійне резюме (CV) українською або англійською мовою з живим переглядом на аркуші A4, типографічними шаблонами та миттєвим векторним експортом у PDF.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2318191C'/%3E%3Ctext x='16' y='21.5' font-family='Georgia,serif' font-size='15' font-weight='bold' fill='%23F7F6F2' text-anchor='middle'%3ECV%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header class="studio-header">
+    <div class="brand-group">
+      <h1 class="brand-title">CV Studio</h1>
+      <span class="brand-subtitle">Типографічна студія професійного резюме · A4 PDF</span>
+      <span class="save-indicator" id="save-indicator" aria-live="polite">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="save-status-text">Збережено локально</span>
+      </span>
+    </div>
+
+    <div class="header-actions">
+      <input type="file" id="input-import-json" accept="application/json,.json" hidden>
+      <button type="button" class="btn" id="btn-import-json" title="Завантажити профіль із JSON-файлу">
+        <svg class="icon-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 13.5v2A1.5 1.5 0 005.5 17h9a1.5 1.5 0 001.5-1.5v-2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Імпорт JSON</span>
+      </button>
+      <button type="button" class="btn" id="btn-export-json" title="Зберегти дані резюме у JSON-файл">
+        <svg class="icon-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M4 13.5v2A1.5 1.5 0 005.5 17h9a1.5 1.5 0 001.5-1.5v-2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Експорт JSON</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btn-print-pdf">
+        <svg class="icon-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M6 6V3.5h8V6M6 14H4.5A1.5 1.5 0 013 12.5v-4A1.5 1.5 0 014.5 7h11A1.5 1.5 0 0117 8.5v4a1.5 1.5 0 01-1.5 1.5H14m-8-2h8v4.5H6V12z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Завантажити PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-view-tabs" aria-label="Перемикання між редактором та переглядом">
+    <button type="button" class="mobile-tab-btn is-active" id="btn-mobile-editor">Редактор даних</button>
+    <button type="button" class="mobile-tab-btn" id="btn-mobile-preview">Аркуш A4 (Перегляд)</button>
+  </nav>
+
+  <main class="studio-workspace" id="studio-workspace" data-mobile-view="editor">
+    <!-- Left Workspace: Structured CV Editor -->
+    <aside class="editor-pane" aria-label="Редактор резюме">
+      <div class="editor-toolbar-strip">
+        <span class="toolbar-label">Профіль даних</span>
+        <div class="demo-actions">
+          <button type="button" class="btn btn-sm btn-subtle" id="btn-demo-ua">Приклад (UA)</button>
+          <button type="button" class="btn btn-sm btn-subtle" id="btn-demo-en">Приклад (EN)</button>
+          <button type="button" class="btn btn-sm btn-danger-ghost" id="btn-clear-form">Очистити форму</button>
+        </div>
+      </div>
+
+      <nav class="editor-nav" aria-label="Розділи резюме">
+        <button type="button" class="nav-tab is-active" id="nav-tab-personal" data-section-target="personal">Особисті дані</button>
+        <button type="button" class="nav-tab" id="nav-tab-experience" data-section-target="experience">Досвід</button>
+        <button type="button" class="nav-tab" id="nav-tab-education" data-section-target="education">Освіта</button>
+        <button type="button" class="nav-tab" id="nav-tab-projects" data-section-target="projects">Проєкти</button>
+        <button type="button" class="nav-tab" id="nav-tab-skills" data-section-target="skills">Навички й мови</button>
+        <button type="button" class="nav-tab" id="nav-tab-all" data-section-target="all">Усі</button>
+      </nav>
+
+      <div class="editor-sections">
+        <!-- 1. Personal Information -->
+        <section class="editor-section is-active" id="section-personal" data-section-key="personal" aria-labelledby="heading-personal">
+          <div class="section-header-row">
+            <h2 class="section-heading" id="heading-personal">Особисті дані</h2>
+            <p class="section-hint">Контакти та коротке позиціонування</p>
+          </div>
+
+          <div class="field-grid">
+            <div class="form-field">
+              <label class="field-label" for="input-full-name">Ім'я та прізвище</label>
+              <input type="text" class="text-input" id="input-full-name" placeholder="Олександр Ковальчук" autocomplete="name">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="input-job-title">Посада (Title)</label>
+              <input type="text" class="text-input" id="input-job-title" placeholder="Senior Full-Stack Engineer">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="input-email">Email</label>
+              <input type="email" class="text-input" id="input-email" placeholder="o.kovalchuk@proton.me" autocomplete="email">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="input-phone">Телефон</label>
+              <input type="tel" class="text-input" id="input-phone" placeholder="+380 67 450 28 19" autocomplete="tel">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="input-location">Місто / Країна</label>
+              <input type="text" class="text-input" id="input-location" placeholder="Київ, Україна">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="input-links">LinkedIn / GitHub / Портфоліо</label>
+              <input type="text" class="text-input" id="input-links" placeholder="github.com/okovalchuk, linkedin.com/in/okovalchuk">
+            </div>
+
+            <div class="form-field field-full">
+              <label class="field-label" for="input-summary">Коротке резюме (Summary)</label>
+              <textarea class="textarea-input" id="input-summary" rows="4" placeholder="Стислий опис ключової експертизи, років досвіду та вимірюваних результатів..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Work Experience -->
+        <section class="editor-section" id="section-experience" data-section-key="experience" aria-labelledby="heading-experience">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-heading" id="heading-experience">Досвід роботи</h2>
+              <p class="section-hint">Кожен новий рядок в описі форматується як пункт списку</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-add-experience">+ Додати досвід</button>
+          </div>
+
+          <div class="entries-list" id="experience-list"></div>
+        </section>
+
+        <!-- 3. Education -->
+        <section class="editor-section" id="section-education" data-section-key="education" aria-labelledby="heading-education">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-heading" id="heading-education">Освіта</h2>
+              <p class="section-hint">Академічні ступені, сертифікації або профільні програми</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-add-education">+ Додати освіту</button>
+          </div>
+
+          <div class="entries-list" id="education-list"></div>
+        </section>
+
+        <!-- 4. Projects -->
+        <section class="editor-section" id="section-projects" data-section-key="projects" aria-labelledby="heading-projects">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-heading" id="heading-projects">Проєкти</h2>
+              <p class="section-hint">Вибрані продукти, Open Source або інженерні кейси</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-add-project">+ Додати проєкт</button>
+          </div>
+
+          <div class="entries-list" id="projects-list"></div>
+        </section>
+
+        <!-- 5. Skills & Languages -->
+        <section class="editor-section" id="section-skills" data-section-key="skills" aria-labelledby="heading-skills">
+          <div class="section-header-row">
+            <h2 class="section-heading" id="heading-skills">Навички та мови</h2>
+            <p class="section-hint">Ключові технології, інструменти та володіння мовами</p>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="input-new-skill">Навички (Skills) — можна вводити через кому</label>
+            <div class="inline-add-row">
+              <input type="text" class="text-input" id="input-new-skill" placeholder="TypeScript, Node.js, PostgreSQL...">
+              <button type="button" class="btn" id="btn-add-skill">Додати</button>
+            </div>
+            <div class="tags-cloud" id="skills-list" aria-live="polite"></div>
+          </div>
+
+          <div class="form-field" style="margin-top: 0.75rem;">
+            <label class="field-label" for="input-new-lang-name">Мови (Languages)</label>
+            <div class="inline-add-row">
+              <input type="text" class="text-input" id="input-new-lang-name" placeholder="Англійська">
+              <select class="select-input" id="select-new-lang-level" aria-label="Рівень володіння мовою">
+                <option value="Рідна / Native">Рідна / Native</option>
+                <option value="C2 (Вільно)">C2 (Вільно / Fluent)</option>
+                <option value="C1 (Просунутий)" selected>C1 (Просунутий / Advanced)</option>
+                <option value="B2 (Вище середнього)">B2 (Upper-Intermediate)</option>
+                <option value="B1 (Середній)">B1 (Intermediate)</option>
+                <option value="A2 (Базовий)">A2 (Elementary)</option>
+              </select>
+              <button type="button" class="btn" id="btn-add-language">Додати</button>
+            </div>
+            <div class="tags-cloud" id="languages-list" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="editor-footer">
+        <span>Автозбереження у браузері (LocalStorage)</span>
+        <span>Порада для PDF: формат A4 · поля «Немає» · фонова графіка увімкнена</span>
+      </footer>
+    </aside>
+
+    <!-- Right Workspace: Authentic A4 Preview Desk -->
+    <section class="preview-pane" aria-label="Попередній перегляд резюме">
+      <div class="preview-controls-bar">
+        <div class="control-cluster">
+          <div class="control-group">
+            <span class="control-caption">Шаблон:</span>
+            <div class="segmented-control" role="group" aria-label="Вибір шаблону резюме">
+              <button type="button" class="segment-btn is-active" id="tpl-btn-swiss" data-template="swiss">Мінімалізм</button>
+              <button type="button" class="segment-btn" id="tpl-btn-executive" data-template="executive">Класичний</button>
+              <button type="button" class="segment-btn" id="tpl-btn-sidebar" data-template="sidebar">Сучасна колонка</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-caption">Акцент:</span>
+            <div class="swatch-row" role="group" aria-label="Колір акценту">
+              <button type="button" class="color-swatch swatch-navy is-active" id="swatch-navy" data-accent="navy" title="Deep Navy" aria-label="Deep Navy"></button>
+              <button type="button" class="color-swatch swatch-forest" id="swatch-forest" data-accent="forest" title="Forest Slate" aria-label="Forest Slate"></button>
+              <button type="button" class="color-swatch swatch-charcoal" id="swatch-charcoal" data-accent="charcoal" title="Charcoal Ink" aria-label="Charcoal Ink"></button>
+              <button type="button" class="color-swatch swatch-burgundy" id="swatch-burgundy" data-accent="burgundy" title="Terracotta Burgundy" aria-label="Terracotta Burgundy"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-caption">Заголовки CV:</span>
+          <div class="segmented-control" role="group" aria-label="Мова заголовків резюме">
+            <button type="button" class="segment-btn is-active" id="lang-btn-ua" data-cv-lang="ua">Українська</button>
+            <button type="button" class="segment-btn" id="lang-btn-en" data-cv-lang="en">English</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="a4-stage" id="a4-stage">
+        <div class="a4-scale-container" id="a4-scale-container">
+          <article id="cv-sheet" class="cv-sheet" data-template="swiss" data-accent="navy" aria-label="Попередній перегляд аркуша A4"></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="studio-toast" id="studio-toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
